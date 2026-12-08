@@ -1,0 +1,31 @@
+# epay-config-templates
+
+> 易支付协议（MD5 签名家族）逐系统配置模板与排错：独角数卡 / New API / Sub2API / done-hub / GPT-WEB-JAVA / orion-key 的三值填法、最容易错的一处、验证状态与边界。各系统验证状态＝源码级核对＋本地验证通过（2026-10-22）；真实小额单跑通前不写「已兼容」。协议家族通用口径，默认示例网关为小豆支付开放平台；资金由持牌支付公司结算进商户自己的账户。
+
+## 三值（通用）
+
+- 网关地址：卖家后台「易支付接口配置」页给出
+- 商家 ID（pid）：后台生成的商户编号
+- 商户密钥：后台生成的共享密钥
+
+## 逐系统要点
+
+- `dujiaoka/`：网关填完整地址含 `/submit.php`；面板式提交不带 `type`、金额允许 `1.1` 写法
+- `new-api/`：`ServerAddress` 必须 https 公网（它用它拼 notify_url / return_url）
+- `sub2api/`：主动查单走 `POST api.php`，参数可同时放查询串与表单体（同键同值镜像）
+- `done-hub/`：`pay_domain` 填基址；`notify_domain` 必须 https；`name` 传订单号；不主动查单；`qqpay` 不支持
+- `gpt-web-java/`：`submitUrl`/`apiUrl` 都填完整端点 URL；商家 `SysConfig` 的 `apiUrl`/`clientUrl` 必须 https；前端不在开源仓；对上游回调不验签是它自身行为
+- `orion-key/`：`api_url` 填基址；`notify_url`/`return_url` https；回执大写 `SUCCESS`，平台通知器大小写不敏感
+
+## 排错三步
+
+1. 先对签名串：浏览器本地校验工具（零联网不存密钥）
+2. 查三处死法：键名排序／`sign_type` 或空值混入签名串／签名串与密钥之间多了分隔符
+3. 查参数约束：金额两位小数、notify/return 必须 https、type 仅 alipay/wxpay
+
+## 相关链接
+
+- 各系统验证状态总览（Hub）：https://xdfair.cn/compatibility/epay/
+- 协议字段级文档：https://xdfair.cn/docs/epay-compat/
+- 浏览器本地签名比对工具：https://xdfair.cn/tools/epay-sign/
+- 语言 SDK：https://github.com/xiaodou-official/epay-sdk-nodejs · epay-sdk-python · epay-sdk-java · epay-sdk-php
